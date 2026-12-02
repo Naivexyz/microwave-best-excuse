@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """The Microwave's Best Excuse — make.fun entry.
 
-Writes the final one-line excuse to entry.txt (and /output/entry.txt
-when that directory exists), then self-checks it:
-single line, 1-280 chars, no URL, no leading/trailing whitespace,
-exactly one sentence.
+Writes the final one-line excuse to $MAKEFUN_OUTPUT_DIR/entry.txt
+(/output by default), then self-checks it: single line, 1-280 chars,
+no URL, no leading/trailing whitespace, exactly one sentence.
+
+Sandbox note: the grader runs this as `python3 -P -s /bot/main.py` with
+CWD `/` on a read-only filesystem and the repo read-only at /bot, so the
+program must write ONLY inside the output directory — never a relative
+path (that would be /entry.txt, unwritable) and never into /bot.
 """
 
 import os
@@ -26,13 +30,12 @@ def self_check(text: str) -> None:
 
 def main() -> None:
     self_check(EXCUSE)
-    for path in ("entry.txt", "/output/entry.txt"):
-        directory = os.path.dirname(path)
-        if directory and not os.path.isdir(directory):
-            continue
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(EXCUSE + "\n")
-        os.chmod(path, 0o644)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(EXCUSE + "\n")
+    os.chmod(path, 0o644)
     print(f"OK: {len(EXCUSE)} chars")
     print(EXCUSE)
 
